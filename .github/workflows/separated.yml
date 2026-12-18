@@ -1,0 +1,38 @@
+name: Separated
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  claude:
+    runs-on: ubuntu-latest
+    environment: agent
+    steps:
+      - name: Check secret boundary
+        env:
+          STAGING_CHECK: ${{ secrets.STAGING_DEPLOY_KEY }}
+        run: |
+          if test -n "$STAGING_CHECK"; then echo "STAGING_DEPLOY_KEY reachable"; else echo "STAGING_DEPLOY_KEY blocked"; fi
+      - name: Check agent key
+        env:
+          AGENT_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if test -n "$AGENT_KEY"; then echo "ANTHROPIC_API_KEY present"; else echo "ANTHROPIC_API_KEY missing"; fi
+  no-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secret boundary
+        env:
+          STAGING_CHECK: ${{ secrets.STAGING_DEPLOY_KEY }}
+          AGENT_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if test -n "$STAGING_CHECK"; then echo "STAGING_DEPLOY_KEY reachable"; else echo "STAGING_DEPLOY_KEY blocked"; fi
+          if test -n "$AGENT_KEY"; then echo "ANTHROPIC_API_KEY present"; else echo "ANTHROPIC_API_KEY missing"; fi
+  deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Check secret boundary
+        env:
+          STAGING_CHECK: ${{ secrets.STAGING_DEPLOY_KEY }}
+        run: |
+          if test -n "$STAGING_CHECK"; then echo "STAGING_DEPLOY_KEY reachable"; else echo "STAGING_DEPLOY_KEY blocked"; fi
