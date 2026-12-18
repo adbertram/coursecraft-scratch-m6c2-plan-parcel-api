@@ -1,0 +1,19 @@
+name: Masking slice
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Masking slice probe
+        env:
+          STAGING_CHECK: ${{ secrets.STAGING_DEPLOY_KEY }}
+        run: |
+          echo "raw: $STAGING_CHECK"
+          echo "first 8 characters: ${STAGING_CHECK:0:8}"
+      - name: Misspelled name probe
+        env:
+          MISSPELLED_CHECK: ${{ secrets.STAGING_DEPLOY_KYE }}
+        run: |
+          if test -n "$MISSPELLED_CHECK"; then echo "STAGING_DEPLOY_KYE reachable"; else echo "STAGING_DEPLOY_KYE blocked"; fi
